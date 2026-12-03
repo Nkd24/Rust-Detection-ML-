@@ -1,0 +1,20 @@
+secrets
+.venv/
+venv/
+.env
+.env.*
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Training logs & OS files
+catboost_info/
+.DS_Store
+
+# Duplicate raw folder (already copied to data/raw/)
+data_set/
+
+# Optional: uncomment below if you don't want generated Parquet / OOF arrays in Git
+# data/processed/data.parquet

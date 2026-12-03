@@ -1,0 +1,158 @@
+{
+  "per_file_stats": [
+    {
+      "file_id": 1,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.3017580807209015,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    },
+    {
+      "file_id": 2,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.30117613077163696,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    },
+    {
+      "file_id": 3,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.30133315920829773,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    },
+    {
+      "file_id": 4,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.300994336605072,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    },
+    {
+      "file_id": 5,
+      "rust0_mean_angle_std": 0.19363030791282654,
+      "rust100_mean_angle_std": 0.19494378566741943,
+      "overall_mean_std": 0.19331972301006317,
+      "rust0_ex_re_mean": 0.006848516408354044,
+      "rust0_ey_re_mean": -0.1272834986448288,
+      "rust100_ey_im_mean": 0.13552044332027435,
+      "group": "B"
+    },
+    {
+      "file_id": 6,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.30096977949142456,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    },
+    {
+      "file_id": 7,
+      "rust0_mean_angle_std": 0.19363030791282654,
+      "rust100_mean_angle_std": 0.19494378566741943,
+      "overall_mean_std": 0.19337895512580872,
+      "rust0_ex_re_mean": 0.006848516408354044,
+      "rust0_ey_re_mean": -0.1272834986448288,
+      "rust100_ey_im_mean": 0.13552044332027435,
+      "group": "B"
+    },
+    {
+      "file_id": 8,
+      "rust0_mean_angle_std": 0.19363030791282654,
+      "rust100_mean_angle_std": 0.19494378566741943,
+      "overall_mean_std": 0.19332659244537354,
+      "rust0_ex_re_mean": 0.006848516408354044,
+      "rust0_ey_re_mean": -0.1272834986448288,
+      "rust100_ey_im_mean": 0.13552044332027435,
+      "group": "B"
+    },
+    {
+      "file_id": 9,
+      "rust0_mean_angle_std": 0.19363030791282654,
+      "rust100_mean_angle_std": 0.19494378566741943,
+      "overall_mean_std": 0.1933068335056305,
+      "rust0_ex_re_mean": 0.006848516408354044,
+      "rust0_ey_re_mean": -0.1272834986448288,
+      "rust100_ey_im_mean": 0.13552044332027435,
+      "group": "B"
+    },
+    {
+      "file_id": 10,
+      "rust0_mean_angle_std": 0.4175753593444824,
+      "rust100_mean_angle_std": 0.2511160373687744,
+      "overall_mean_std": 0.30163559317588806,
+      "rust0_ex_re_mean": -9.82174024102278e-05,
+      "rust0_ey_re_mean": -0.12071632593870163,
+      "rust100_ey_im_mean": 0.06600175052881241,
+      "group": "A"
+    }
+  ],
+  "group_A": {
+    "file_ids": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      10
+    ],
+    "mean_inter_file_std_ex_re": 0.027324263006448746,
+    "max_inter_file_std_at_rust0": 0.0,
+    "max_inter_file_std_at_rust100": 0.0
+  },
+  "group_B": {
+    "file_ids": [
+      5,
+      7,
+      8,
+      9
+    ],
+    "mean_inter_file_std_ex_re": 0.0017563235014677048,
+    "max_inter_file_std_at_rust0": 0.0,
+    "max_inter_file_std_at_rust100": 0.0
+  },
+  "max_abs_diff_rust_0_vs_0_1": 0.0,
+  "mean_abs_adjacent_rust_diff": {
+    "ex_re": 0.023337526246905327,
+    "ex_im": 0.024349456652998924,
+    "ey_re": 0.02370755560696125,
+    "ey_im": 0.02439434826374054
+  },
+  "overall_mean_abs_adjacent_rust_diff": 0.023947222158312798,
+  "channel_ranges": {
+    "ex_re": {
+      "min": -0.7846354246139526,
+      "max": 0.7914290428161621,
+      "std": 0.2166762351989746
+    },
+    "ex_im": {
+      "min": -0.6434618234634399,
+      "max": 0.6331130862236023,
+      "std": 0.1865340918302536
+    },
+    "ey_re": {
+      "min": -1.1321901082992554,
+      "max": 0.7940924167633057,
+      "std": 0.32151100039482117
+    },
+    "ey_im": {
+      "min": -0.5834527015686035,
+      "max": 1.2457026243209839,
+      "std": 0.3347700238227844
+    }
+  }
+}

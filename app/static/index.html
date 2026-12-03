@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust % Electromagnetic Field Predictor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    .tab-active {
+      border-bottom: 2px solid #6366f1;
+      color: #6366f1;
+    }
+    .dark .tab-active {
+      color: #818cf8;
+      border-bottom-color: #818cf8;
+    }
+    .gauge-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold shadow">
+          EM
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Rust % Field Predictor</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Complex E-Field Inversion &amp; Diagnostics</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-6">
+        <button id="nav-predict" onclick="switchTab('predict')" class="py-5 text-sm font-semibold tab-active cursor-pointer">
+          Predict
+        </button>
+        <button id="nav-stats" onclick="switchTab('stats')" class="py-5 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          Statistics &amp; Insights
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer">
+          <span id="theme-icon">☀️ Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ==================== PAGE 1: PREDICT ==================== -->
+    <section id="page-predict" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Card -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">Electromagnetic Measurement</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter complex Ex, Ey components and orientation angle</p>
+            </div>
+            <span id="api-status-pill" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">
+              Model Ready
+            </span>
+          </div>
+
+          <form id="predict-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="ex_re">
+                  Ex Real <span class="font-normal">[-0.78, 0.79]</span>
+                </label>
+                <input id="ex_re" type="number" step="any" required value="-0.1520"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="ex_im">
+                  Ex Imag <span class="font-normal">[-0.64, 0.63]</span>
+                </label>
+                <input id="ex_im" type="number" step="any" required value="0.2140"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="ey_re">
+                  Ey Real <span class="font-normal">[-1.13, 0.79]</span>
+                </label>
+                <input id="ey_re" type="number" step="any" required value="-0.3100"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="ey_im">
+                  Ey Imag <span class="font-normal">[-0.58, 1.25]</span>
+                </label>
+                <input id="ey_im" type="number" step="any" required value="0.4150"
+                  class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" for="angle_deg">
+                  Angle (deg) [0 – 360]
+                </label>
+                <span id="angle-display" class="text-xs font-mono text-indigo-500 font-semibold">43.2°</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="angle_slider" type="range" min="0" max="360" step="0.1" value="43.2"
+                  class="flex-1 accent-indigo-500 cursor-pointer" />
+                <input id="angle_deg" type="number" step="any" min="0" max="360" required value="43.2"
+                  class="w-24 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="predict-btn" type="submit"
+                class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                <span id="predict-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span>Predict Rust %</span>
+              </button>
+              <button type="button" onclick="loadRandomExample()"
+                class="py-2.5 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition cursor-pointer">
+                Random Sample
+              </button>
+            </div>
+            <div id="sample-ground-truth" class="hidden text-xs px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300"></div>
+          </form>
+
+          <!-- Batch CSV Upload -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+            <h3 class="text-sm font-semibold">Batch CSV Prediction</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Upload a CSV with columns <code class="font-mono">ex_re, ex_im, ey_re, ey_im, angle_deg</code>
+            </p>
+            <div class="flex items-center gap-2">
+              <input id="batch-file" type="file" accept=".csv"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950 dark:file:text-indigo-300 hover:file:bg-indigo-100 cursor-pointer" />
+              <button type="button" onclick="runBatchPredict()"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold shrink-0 cursor-pointer">
+                Score &amp; Download
+              </button>
+            </div>
+            <div id="batch-summary" class="hidden text-xs text-emerald-600 dark:text-emerald-400 font-medium"></div>
+          </div>
+        </div>
+
+        <!-- Result & Context Card -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Primary Result Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div id="result-placeholder" class="py-10 text-center text-slate-500 dark:text-slate-400 text-sm">
+              Click <strong>Predict Rust %</strong> or <strong>Random Sample</strong> to compute prediction and uncertainty bounds.
+            </div>
+            <div id="result-content" class="hidden space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimated Corrosion</span>
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span id="res-rust" class="text-4xl sm:text-5xl font-extrabold tracking-tight">--</span>
+                    <span class="text-xl font-bold text-slate-400">%</span>
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                    90% Prediction Interval:
+                    <strong id="res-interval" class="font-mono text-indigo-600 dark:text-indigo-400">-- to --</strong>
+                  </p>
+                </div>
+
+                <div class="flex flex-col items-end gap-2">
+                  <span id="res-severity-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">--</span>
+                  <span id="res-group-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">--</span>
+                </div>
+              </div>
+
+              <!-- Gauge Bar -->
+              <div>
+                <div class="relative h-4 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div id="res-interval-band" class="absolute top-0 bottom-0 bg-indigo-400/35 dark:bg-indigo-400/25"></div>
+                  <div id="res-gauge-bar" class="gauge-fill h-full rounded-full bg-indigo-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+                  <span>0% (Clean)</span>
+                  <span>25% Low</span>
+                  <span>50% Moderate</span>
+                  <span>75% High</span>
+                  <span>100% Severe</span>
+                </div>
+              </div>
+
+              <!-- Confidence & Warnings -->
+              <div id="res-conf-note" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"></div>
+              <div id="res-warnings" class="hidden text-xs px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300"></div>
+            </div>
+          </div>
+
+          <!-- Context Charts (Phasor + |E| vs Rust Curve) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <h3 class="text-sm font-semibold mb-1">Complex E-Field Phasor Plot</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Entered point vs 0% &amp; 100% reference at angle</p>
+              <div id="chart-phasor" class="h-64"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <h3 class="text-sm font-semibold mb-1">|E| Magnitude vs Rust %</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Reference trajectory at closest calibrated angle</p>
+              <div id="chart-angle-curve" class="h-64"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction History Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold">Session Prediction History</h3>
+          <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-rose-500 cursor-pointer">Clear History</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Time</th>
+                <th class="py-2 pr-3">Ex (Re, Im)</th>
+                <th class="py-2 pr-3">Ey (Re, Im)</th>
+                <th class="py-2 pr-3">Angle</th>
+                <th class="py-2 pr-3">Predicted Rust %</th>
+                <th class="py-2 pr-3">90% Interval</th>
+                <th class="py-2 pr-3">Group</th>
+                <th class="py-2">Severity</th>
+              </tr>
+            </thead>
+            <tbody id="history-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <tr><td colspan="8" class="py-4 text-center text-slate-400">No predictions yet in this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: STATISTICS / INSIGHTS ==================== -->
+    <section id="page-stats" class="hidden space-y-6">
+      <!-- Loading banner -->
+      <div id="stats-loading" class="py-12 text-center text-slate-500 dark:text-slate-400 text-sm">
+        Loading dataset and model evaluation statistics...
+      </div>
+
+      <div id="stats-content" class="hidden space-y-6">
+        <!-- Dataset Overview Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" id="kpi-cards"></div>
+
+        <!-- Group A vs Group B Physics Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="group-cards"></div>
+
+        <!-- Model Comparison Table -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold">Model Comparison (Unseen-File Group CV &amp; Final Test)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Strict file-grouped evaluation (no row-level leakage). Baseline LightGBM reported MAE = 8.50, RMSE = 12.30.
+              </p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs">
+                <tr>
+                  <th class="py-2.5 pr-4">Model</th>
+                  <th class="py-2.5 pr-4">MAE</th>
+                  <th class="py-2.5 pr-4">RMSE</th>
+                  <th class="py-2.5 pr-4">R²</th>
+                  <th class="py-2.5 pr-4">Group A MAE</th>
+                  <th class="py-2.5">Group B MAE</th>
+                </tr>
+              </thead>
+              <tbody id="model-comparison-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Model Performance Plots -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-2">Group-CV Predicted vs True Rust %</h3>
+            <div id="chart-pred-true" class="h-80"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-2">Out-of-Fold Residual Distribution</h3>
+            <div id="chart-residuals" class="h-80"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-2">Error by Rust % Bin &amp; Angle Sector</h3>
+            <div class="flex gap-2 mb-2">
+              <button onclick="renderErrorBreakdown('rust')" id="err-btn-rust" class="px-2.5 py-1 rounded text-xs font-semibold bg-indigo-600 text-white cursor-pointer">By Rust Bin</button>
+              <button onclick="renderErrorBreakdown('angle')" id="err-btn-angle" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-200 dark:bg-slate-800 cursor-pointer">By Angle Sector</button>
+              <button onclick="renderErrorBreakdown('file')" id="err-btn-file" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-200 dark:bg-slate-800 cursor-pointer">Per File (CV + Test)</button>
+            </div>
+            <div id="chart-error-breakdown" class="h-72"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-2">Top 18 Engineered Feature Importances</h3>
+            <div id="chart-feat-imp" class="h-80"></div>
+          </div>
+        </div>
+
+        <!-- EDA Plots -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">Channel Distributions (Group A vs B)</h3>
+              <select id="dist-channel-select" onchange="renderDistributionPlot()"
+                class="text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="ex_re">ex_re</option>
+                <option value="ex_im">ex_im</option>
+                <option value="ey_re">ey_re</option>
+                <option value="ey_im">ey_im</option>
+              </select>
+            </div>
+            <div id="chart-dist" class="h-72"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-2">Channel &amp; Feature Correlation Heatmap</h3>
+            <div id="chart-corr" class="h-72"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">Signal vs Rust % (Mean ± 1 Std Band)</h3>
+              <select id="rust-curve-channel" onchange="renderSignalVsRust()"
+                class="text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="ey_im">ey_im</option>
+                <option value="ey_re">ey_re</option>
+                <option value="ex_im">ex_im</option>
+                <option value="ex_re">ex_re</option>
+              </select>
+            </div>
+            <div id="chart-signal-rust" class="h-72"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">Signal vs Angle Polar Plot (|Ey|)</h3>
+              <select id="polar-group-select" onchange="renderPolarPlot()"
+                class="text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+                <option value="A">Group A</option>
+                <option value="B">Group B</option>
+              </select>
+            </div>
+            <div id="chart-polar" class="h-72"></div>
+          </div>
+        </div>
+
+        <!-- Honest Limitations Box -->
+        <div class="bg-amber-50/70 dark:bg-amber-950/30 rounded-2xl border border-amber-300 dark:border-amber-800 p-6">
+          <h3 class="text-base font-bold text-amber-900 dark:text-amber-200 mb-2">Honest Model &amp; Data Limitations</h3>
+          <ul id="limitations-list" class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

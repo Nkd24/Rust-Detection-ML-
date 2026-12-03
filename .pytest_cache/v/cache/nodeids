@@ -1,0 +1,3 @@
+[
+  "tests/test_api_consistency.py::test_api_matches_offline_20_random_rows"
+]
